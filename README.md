@@ -32,20 +32,21 @@ Create an account in the page; confirm the email if Supabase requests it, then s
 
 The browser subscribes directly to `public.students` with the signed-in Supabase client. Realtime events and CRUD requests are therefore subject to the same RLS rules.
 
-## Deploy to DomaiNesia
+## Deploy for free with Render and your DomaiNesia domain
 
-The app is intended for a Node.js host (not static-only hosting) and requires Node.js 22 or newer. DomaiNesia's [hosting plans](https://www.domainesia.com/hosting/) list Node.js for Nimbus Go and higher tiers; verify that your account's cPanel offers a Node.js app feature and Node 22+ before deploying.
+The app requires Node.js 22–24. The included [`render.yaml`](./render.yaml) configures a free Render web service. Render free services can sleep after 15 minutes without requests, so the first visit after idle can take about a minute. This is suitable for a class demo, not production.
 
-1. In MyDomaiNesia, check **Services → Hosting** to identify your package. If it has cPanel's **Setup Node.js App**, create a Node.js application using Node 22+, and set its application root to the project folder.
-2. In cPanel, create the subdomain `supabase.mav.my.id` and associate it with the Node.js app. If DNS is managed separately, create the A/CNAME record using the target given by DomaiNesia. Enable HTTPS/SSL for the subdomain.
-3. Deploy the public GitHub repository: `https://github.com/MaverickEffenberg/supabase-node-tutorial`. Use `server.js` as the startup file and install dependencies with `npm install`.
-4. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the Node.js app's environment settings. Do not upload `.env` or use a service-role key. Ensure the hosting app supports persistent Node processes and long-lived Realtime connections.
-5. In Supabase **Authentication → URL Configuration**, set the site URL to `https://supabase.mav.my.id` and add it to the allowed redirect URLs.
-6. After DNS and SSL are active, test `https://supabase.mav.my.id`.
+1. Sign in to Render and create a **Blueprint** from this public GitHub repository. Review `render.yaml` and select the free web-service plan.
+2. During setup, enter `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from Supabase **Project Settings → API**. Never provide a service-role/secret key, and do not upload `.env`.
+3. Wait for the service to deploy and note its `*.onrender.com` hostname.
+4. In the Render service's **Settings → Custom Domains**, add `supabase.mav.my.id`.
+5. In MyDomaiNesia's DNS manager, add the CNAME record for host `supabase` pointing to the exact target shown in Render. Remove conflicting records for that subdomain, then verify the domain in Render. Render provisions HTTPS after DNS verification.
+6. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://supabase.mav.my.id` and add that address to the allowed redirect URLs.
+7. Test `https://supabase.mav.my.id`.
 
-If your account does not include Node.js 22+ app hosting, use a DomaiNesia VPS with Node.js and a reverse proxy, or upgrade to a compatible hosting plan. The exact DNS target and cPanel options depend on the hosting package.
+The domain remains registered at DomaiNesia; Render runs the Node app. Render free web services support custom domains and managed TLS, but sleep when idle. See Render's [free service limits](https://render.com/docs/free), [custom domain guide](https://render.com/docs/custom-domains), and [Node.js version guide](https://render.com/docs/node-version).
 
 ## Submission links
 
 - GitHub: https://github.com/MaverickEffenberg/supabase-node-tutorial
-- Website: `https://supabase.mav.my.id` after the DomaiNesia hosting, DNS, and SSL steps above are complete.
+- Website target: `https://supabase.mav.my.id` after the Render service, DNS, and SSL steps above are complete.
