@@ -4,6 +4,7 @@
 
 @baseUrl = http://localhost:3000
 @id = 6
+@accessToken = replace-with-a-supabase-access-token
 
 ### Check server
 GET {{baseUrl}}/
@@ -11,6 +12,7 @@ GET {{baseUrl}}/
 ### CREATE
 POST {{baseUrl}}/api/students
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "name": "Budi Santoso",
@@ -20,13 +22,16 @@ Content-Type: application/json
 
 ### READ ALL
 GET {{baseUrl}}/api/students
+Authorization: Bearer {{accessToken}}
 
 ### READ ONE
 GET {{baseUrl}}/api/students/{{id}}
+Authorization: Bearer {{accessToken}}
 
 ### UPDATE
 PUT {{baseUrl}}/api/students/{{id}}
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "name": "Budi Santoso",
@@ -36,6 +41,8 @@ Content-Type: application/json
 
 ### DELETE
 DELETE {{baseUrl}}/api/students/{{id}}
+Authorization: Bearer {{accessToken}}
 
 ### Test nonexistent ID
 GET {{baseUrl}}/api/students/999999
+Authorization: Bearer {{accessToken}}

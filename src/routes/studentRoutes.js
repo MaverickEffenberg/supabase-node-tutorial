@@ -1,4 +1,5 @@
 import express from 'express'
+import { protect } from '../middleware/auth.js'
 
 import {
     createStudent,
@@ -10,6 +11,7 @@ import {
 
 const router = express.Router()
 
+router.use(protect)
 router.post('/', createStudent)
 router.get('/', getStudents)
 router.get('/:id', getStudentById)

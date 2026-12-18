@@ -1,8 +1,9 @@
-import { supabase } from '../db.js'
+import { createAuthenticatedClient } from '../db.js'
 
 // CREATE
 export async function createStudent(req, res) {
     const { name, major, gpa } = req.body
+    const supabase = createAuthenticatedClient(req.accessToken)
     const { data, error } = await supabase
         .from('students')
         .insert([{ name, major, gpa }])
@@ -17,6 +18,8 @@ export async function createStudent(req, res) {
 
 // READ ALL
 export async function getStudents(req, res) {
+    const supabase = createAuthenticatedClient(req.accessToken)
+
     const { data, error } = await supabase
         .from('students')
         .select('*')
@@ -31,6 +34,7 @@ export async function getStudents(req, res) {
 // READ ONE
 export async function getStudentById(req, res) {
     const { id } = req.params
+    const supabase = createAuthenticatedClient(req.accessToken)
     const { data, error } = await supabase
         .from('students')
         .select('*')
@@ -48,6 +52,7 @@ export async function getStudentById(req, res) {
 export async function updateStudent(req, res) {
     const { id } = req.params
     const { name, major, gpa } = req.body
+    const supabase = createAuthenticatedClient(req.accessToken)
     const { data, error } = await supabase
         .from('students')
         .update({ name, major, gpa })
@@ -64,6 +69,7 @@ export async function updateStudent(req, res) {
 // DELETE
 export async function deleteStudent(req, res) {
     const { id } = req.params
+    const supabase = createAuthenticatedClient(req.accessToken)
     const { error } = await supabase
         .from('students')
         .delete()

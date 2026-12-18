@@ -1,47 +1,51 @@
 # Supabase Students
 
-Express app for managing student rows in a Supabase Postgres table. The server already subscribes to Postgres changes for `public.students` and relays them to the page using Server-Sent Events. The auth middleware exists, but the current page and student API do not yet sign users in or require a token.
+Student CRUD app built with Express, Supabase Auth, Postgres RLS, and Supabase Realtime.
 
 ## Run locally
 
-1. Install Node.js 18.11 or newer.
+1. Use Node.js 22 or newer (required by the installed Supabase JS package).
 2. Install dependencies:
 
    ```powershell
    npm install
    ```
 
-3. Ensure the project-root `.env` contains:
+3. Copy `.env.example` to `.env`, then set the Supabase project URL and **publishable** key:
 
-   ```dotenv
-   SUPABASE_URL=https://your-project-id.supabase.co
-   SUPABASE_KEY=your-publishable-or-legacy-anon-key
+   ```powershell
+   Copy-Item .env.example .env
    ```
 
-   `.env.example` is a template. `SUPABASE_KEY` must be a browser-safe publishable/anon key, never a service-role or secret key. Keep `.env` local; it is ignored by Git.
-4. Ensure the Supabase project has a `public.students` table with `id`, `name`, `major`, and `gpa` columns. If setting up a new table, see [`supabase-setup.sql`](./supabase-setup.sql). The script's authenticated-only policies should be applied only after the app's API has been wired to pass and enforce the user's access token; the current API is not yet authenticated.
-5. Start the server:
+   A legacy `anon` key is also supported. Never use a `service_role` or secret key; `.env` is ignored by Git.
+4. In Supabase **Authentication → Providers**, enable Email. In **SQL Editor**, run [`supabase-setup.sql`](./supabase-setup.sql) to create the table, authenticated-only RLS policies, and enable its Realtime publication.
+5. Add `http://localhost:3000` to Supabase's allowed redirect URLs.
+6. Start the server and open [http://localhost:3000](http://localhost:3000):
 
    ```powershell
    npm start
    ```
 
-   Then open [http://localhost:3000](http://localhost:3000). Use `npm run dev` to restart automatically when server files change.
+   Use `npm run dev` for automatic restarts during development.
 
-## Add Supabase Authentication
+Create an account in the page; confirm the email if Supabase requests it, then sign in. The student API validates the access token and forwards it to Postgres, so the signed-in user's RLS policies apply. The demo policies allow every authenticated user to manage all students; use owner-scoped policies for private data.
 
-1. Enable the Email provider in **Supabase Dashboard → Authentication → Providers** and configure the allowed redirect URL (for local work, `http://localhost:3000`).
-2. Create a browser Supabase client using the project URL and publishable/anon key. This is safe to expose; never put a service-role key in browser code.
-3. Use `supabase.auth.signUp({ email, password })` and `supabase.auth.signInWithPassword({ email, password })` in the page. Store the resulting session using the Supabase client and provide a sign-out control.
-4. On API requests, send `Authorization: Bearer <session.access_token>`. Attach the existing `protect` middleware to the student router (`router.use(protect)` in `src/routes/studentRoutes.js`). Forward the same bearer token to the Supabase client used by the controllers so Postgres RLS evaluates the signed-in user, rather than the anonymous key.
-5. After the API and page both use authenticated sessions, run the RLS policies in `supabase-setup.sql`. Those demo policies let any signed-in user read and change all student rows; use owner-based policies for private data.
+The browser subscribes directly to `public.students` with the signed-in Supabase client. Realtime events and CRUD requests are therefore subject to the same RLS rules.
 
-## Realtime
+## Deploy to DomaiNesia
 
-The current implementation uses Supabase Realtime `postgres_changes` in `server.js`, then forwards table changes through `/events`; `public/script.js` listens and refreshes the table. Realtime must be enabled for `public.students` in the `supabase_realtime` publication (the SQL setup does this). If you switch to authenticated-only RLS, subscribe from the browser using the signed-in Supabase client, or otherwise ensure the subscription carries an authorized user's token; the current server-side anonymous subscription will not receive rows protected from anonymous users.
+The app is intended for a Node.js host (not static-only hosting) and requires Node.js 22 or newer. DomaiNesia's [hosting plans](https://www.domainesia.com/hosting/) list Node.js for Nimbus Go and higher tiers; verify that your account's cPanel offers a Node.js app feature and Node 22+ before deploying.
 
-## GitHub and website submission
+1. In MyDomaiNesia, check **Services → Hosting** to identify your package. If it has cPanel's **Setup Node.js App**, create a Node.js application using Node 22+, and set its application root to the project folder.
+2. In cPanel, create the subdomain `supabase.mav.my.id` and associate it with the Node.js app. If DNS is managed separately, create the A/CNAME record using the target given by DomaiNesia. Enable HTTPS/SSL for the subdomain.
+3. Deploy the public GitHub repository: `https://github.com/MaverickEffenberg/supabase-node-tutorial`. Use `server.js` as the startup file and install dependencies with `npm install`.
+4. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the Node.js app's environment settings. Do not upload `.env` or use a service-role key. Ensure the hosting app supports persistent Node processes and long-lived Realtime connections.
+5. In Supabase **Authentication → URL Configuration**, set the site URL to `https://supabase.mav.my.id` and add it to the allowed redirect URLs.
+6. After DNS and SSL are active, test `https://supabase.mav.my.id`.
 
-Repository: https://github.com/MaverickEffenberg/supabase-node-tutorial
+If your account does not include Node.js 22+ app hosting, use a DomaiNesia VPS with Node.js and a reverse proxy, or upgrade to a compatible hosting plan. The exact DNS target and cPanel options depend on the hosting package.
 
-The project is not deployed to a public website yet. Deploy the Express server to a Node.js host; set `SUPABASE_URL`, `SUPABASE_KEY`, and `PORT` as deployment environment variables, then add the deployed domain to Supabase's allowed redirect URLs.
+## Submission links
+
+- GitHub: https://github.com/MaverickEffenberg/supabase-node-tutorial
+- Website: `https://supabase.mav.my.id` after the DomaiNesia hosting, DNS, and SSL steps above are complete.
