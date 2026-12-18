@@ -42,4 +42,6 @@ The current implementation uses Supabase Realtime `postgres_changes` in `server.
 
 ## GitHub and website submission
 
-This workspace has no Git remote and no deployed website, so there are no project or website URLs to submit yet. Push the project to a GitHub repository and deploy the Express server to a Node.js host; set `SUPABASE_URL`, `SUPABASE_KEY`, and `PORT` as deployment environment variables, then submit those two URLs.
+Repository: https://github.com/MaverickEffenberg/supabase-node-tutorial
+
+The project is not deployed to a public website yet. Deploy the Express server to a Node.js host; set `SUPABASE_URL`, `SUPABASE_KEY`, and `PORT` as deployment environment variables, then add the deployed domain to Supabase's allowed redirect URLs.
