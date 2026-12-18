@@ -1,0 +1,41 @@
+
+### Practice Routing - Supabase REST API
+### Start server first: node server.js
+
+@baseUrl = http://localhost:3000
+@id = 6
+
+### Check server
+GET {{baseUrl}}/
+
+### CREATE
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "name": "Budi Santoso",
+  "major": "Informatika",
+  "gpa": 3.75
+}
+
+### READ ALL
+GET {{baseUrl}}/api/students
+
+### READ ONE
+GET {{baseUrl}}/api/students/{{id}}
+
+### UPDATE
+PUT {{baseUrl}}/api/students/{{id}}
+Content-Type: application/json
+
+{
+  "name": "Budi Santoso",
+  "major": "Sistem Informasi",
+  "gpa": 3.80
+}
+
+### DELETE
+DELETE {{baseUrl}}/api/students/{{id}}
+
+### Test nonexistent ID
+GET {{baseUrl}}/api/students/999999
