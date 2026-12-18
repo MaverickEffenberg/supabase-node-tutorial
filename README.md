@@ -32,21 +32,37 @@ Create an account in the page; confirm the email if Supabase requests it, then s
 
 The browser subscribes directly to `public.students` with the signed-in Supabase client. Realtime events and CRUD requests are therefore subject to the same RLS rules.
 
-## Deploy for free with Render and your DomaiNesia domain
+## Deploy to CloudPanel
 
-The app requires Node.js 22–24. The included [`render.yaml`](./render.yaml) configures a free Render web service. Render free services can sleep after 15 minutes without requests, so the first visit after idle can take about a minute. This is suitable for a class demo, not production.
+The app requires Node.js 22–24. The target site is `supabase.mav.my.id`, hosted as a separate Node.js site in CloudPanel. Keep it isolated from other sites: use its own site user and app port, and only add or change the `supabase` DNS record.
 
-1. Sign in to Render and create a **Blueprint** from this public GitHub repository. Review `render.yaml` and select the free web-service plan.
-2. During setup, enter `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from Supabase **Project Settings → API**. Never provide a service-role/secret key, and do not upload `.env`.
-3. Wait for the service to deploy and note its `*.onrender.com` hostname.
-4. In the Render service's **Settings → Custom Domains**, add `supabase.mav.my.id`.
-5. In MyDomaiNesia's DNS manager, add the CNAME record for host `supabase` pointing to the exact target shown in Render. Remove conflicting records for that subdomain, then verify the domain in Render. Render provisions HTTPS after DNS verification.
-6. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://supabase.mav.my.id` and add that address to the allowed redirect URLs.
-7. Test `https://supabase.mav.my.id`.
+1. In CloudPanel, create a **Node.js** site for `supabase.mav.my.id` using Node 24 LTS and an unused app port (the current site uses `3020`). CloudPanel creates the site's root directory and dedicated user.
+2. Point the `supabase` DNS record at the server IP shown in CloudPanel. Do not change DNS records for other subdomains. Once DNS resolves, issue an SSL certificate for this domain in the site's **SSL/TLS** page.
+3. Connect over SSH as the new site's user and clone this repository into the site's root directory (shown in CloudPanel), then install dependencies:
 
-The domain remains registered at DomaiNesia; Render runs the Node app. Render free web services support custom domains and managed TLS, but sleep when idle. See Render's [free service limits](https://render.com/docs/free), [custom domain guide](https://render.com/docs/custom-domains), and [Node.js version guide](https://render.com/docs/node-version).
+   ```sh
+   git clone https://github.com/MaverickEffenberg/supabase-node-tutorial.git .
+   npm ci
+   ```
+
+4. Create a `.env` file in the project directory with the Supabase project URL and **publishable** key:
+
+   ```dotenv
+   SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+   PORT=3020
+   ```
+
+   Never use a `service_role` or secret key. Keep `.env` on the server; do not commit it.
+5. Start `npm start` under a persistent process manager such as PM2 so the app stays up after SSH disconnects and restarts after a server reboot. CloudPanel's Node.js app port and `PORT` in `.env` must match.
+6. In Supabase **SQL Editor**, run [`supabase-setup.sql`](./supabase-setup.sql). In **Authentication → URL Configuration**, set the Site URL to `https://supabase.mav.my.id` and add it to the allowed redirect URLs.
+7. Test `https://supabase.mav.my.id`, create an account, sign in, and verify student CRUD and Realtime updates.
+
+If SSH is unavailable, confirm the server's SSH port and firewall policy with the CloudPanel administrator; do not change global firewall or other site settings as a workaround.
+
+[`render.yaml`](./render.yaml) remains available as an optional Render deployment fallback. Render's free service may sleep when idle; see its [free service limits](https://render.com/docs/free), [custom domain guide](https://render.com/docs/custom-domains), and [Node.js version guide](https://render.com/docs/node-version).
 
 ## Submission links
 
 - GitHub: https://github.com/MaverickEffenberg/supabase-node-tutorial
-- Website target: `https://supabase.mav.my.id` after the Render service, DNS, and SSL steps above are complete.
+- Website target: https://supabase.mav.my.id (DNS, deployment, Supabase setup, and SSL must be completed before it is live).
